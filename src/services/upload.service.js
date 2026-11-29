@@ -67,7 +67,7 @@ export const getFileUrl = async (uploadId, userId) => {
 
 export const uploadR2 = async (file, folder = "image") => {
   if (!file || !file.buffer) {
-    throw new BadRequestError("No file provided for upload.");
+    throw new BadRequestError("No file was provided for upload");
   }
 
   let extension = path.extname(file.originalname).toLowerCase();
@@ -93,7 +93,7 @@ export const uploadR2 = async (file, folder = "image") => {
   return { key };
 };
 
-export const deleteImgFromR2 = async (key) => {
+export const deleteFileFromR2 = async (key) => {
   if (!key) {
     return;
   }
@@ -108,7 +108,7 @@ export const deleteImgFromR2 = async (key) => {
 
 export const deleteUpload = async (uploadId, userId) => {
   const upload = await findOwnedStandaloneUpload(uploadId, userId);
-  await deleteImgFromR2(upload.r2Key);
+  await deleteFileFromR2(upload.r2Key);
   await uploadRepository.deleteById(upload.id);
 };
 
@@ -127,9 +127,9 @@ export const uploadImage = async (file, userId) => {
     return record;
   } catch (err) {
     try {
-      await deleteImgFromR2(key);
+      await deleteFileFromR2(key);
     } catch (error) {
-      console.error("Failed to clean up R2 object:", key, error);
+      console.error("Failed to clean up the R2 object:", key, error);
     }
     throw err;
   }
@@ -137,7 +137,7 @@ export const uploadImage = async (file, userId) => {
 
 export const uploadDocuments = async (files, userId) => {
   if (!files || files.length === 0) {
-    throw new BadRequestError("No file provided for upload");
+    throw new BadRequestError("No files were provided for upload");
   }
 
   const uploaded = [];
@@ -157,6 +157,17 @@ export const uploadDocuments = async (files, userId) => {
 
     return await uploadRepository.createMany(uploaded);
   } catch (err) {
+    for (const file of uploaded) {
+      try {
+        await deleteFileFromR2(file.key);
+      } catch (cleanupError) {
+        console.error(
+          "Failed to clean up the R2 object: ",
+          file.key,
+          cleanupError,
+        );
+      }
+    }
     throw err;
   }
 };

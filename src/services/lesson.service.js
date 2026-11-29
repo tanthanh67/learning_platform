@@ -100,7 +100,7 @@ export const uploadLessonAttachment = async (lessonId, userId, file) => {
     };
   } catch (error) {
     try {
-      await uploadService.deleteImgFromR2(key);
+      await uploadService.deleteFileFromR2(key);
     } catch (cleanupError) {
       console.error("Failed to clean up lesson attachment", cleanupError);
     }
