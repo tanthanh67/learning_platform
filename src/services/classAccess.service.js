@@ -9,11 +9,10 @@ export const getClassAccess = async (classId, userId) => {
     throw new NotFoundError("Class not found");
   }
 
-  const membership = await classMemberRepository.findMembership(
-    classId,
-    userId,
-  );
-  const canReadAll = await checkPermission(userId, "CLASS_READ_ALL");
+  const [membership, canReadAll] = await Promise.all([
+    classMemberRepository.findMembership(classId, userId),
+    checkPermission(userId, "CLASS_READ_ALL"),
+  ]);
 
   return {
     class: foundClass,

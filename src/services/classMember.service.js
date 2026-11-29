@@ -4,14 +4,19 @@ import * as userRepository from "../repository/user.repository.js";
 import {
   BadRequestError,
   ConflictError,
+  ForbiddenError,
   NotFoundError,
 } from "../core/error.response.js";
+import { getClassAccess } from "./classAccess.service.js";
 
-export const getClassMembers = async (classId) => {
-  const existingClass = await classRepository.findById(classId);
-
-  if (!existingClass) {
-    throw new NotFoundError("Class not found");
+// CLASS_MEMBER_READ is granted to MEMBER so mentors can pass the route check;
+// this limits them to the classes they mentor. Students get 403.
+export const getClassMembers = async (classId, userId) => {
+  const access = await getClassAccess(classId, userId);
+  if (!access.canReadAll && !access.isMentor) {
+    throw new ForbiddenError(
+      "Only the mentor of this class or an admin can view its members",
+    );
   }
 
   return classMembersRepository.findByClassId(classId);
@@ -21,6 +26,10 @@ export const addClassMember = async (classId, memberId) => {
   const existingClass = await classRepository.findById(classId);
   if (!existingClass) {
     throw new NotFoundError("Class not found");
+  }
+
+  if (existingClass.mentorId == memberId) {
+    throw new BadRequestError("The mentor cannot be a member of the same class");
   }
 
   const user = await userRepository.findById(memberId);

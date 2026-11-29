@@ -4,7 +4,10 @@ import { sendSuccess } from "../utils/responseHelper.js";
 
 export const getClassMembers = catchAsync(async (req, res) => {
   const classId = req.params.id;
-  const members = await classMemberService.getClassMembers(classId);
+  const members = await classMemberService.getClassMembers(
+    classId,
+    req.user.id,
+  );
 
   return sendSuccess(res, 200, "Class members retrieved successfully", members);
 });

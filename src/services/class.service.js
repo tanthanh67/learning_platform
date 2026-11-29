@@ -5,6 +5,7 @@ import {
 } from "../core/error.response.js";
 import * as classRepository from "../repository/class.repository.js";
 import * as userRepository from "../repository/user.repository.js";
+import * as classMemberRepository from "../repository/classMember.repository.js";
 import { checkPermission } from "./permission.service.js";
 import { ensureCanView, getClassAccess } from "./classAccess.service.js";
 
@@ -56,7 +57,7 @@ export const updateClass = async (classId, updatedData) => {
     throw new BadRequestError("The end date cannot be before the start date");
   }
 
-  await ensureMentorValid(updatedData.mentorId);
+  await ensureMentorValid(updatedData.mentorId, id);
 
   return await classRepository.update(id, updatedData);
 };
@@ -72,12 +73,23 @@ export const deleteClass = async (classId) => {
   return await classRepository.deleteById(id);
 };
 
-const ensureMentorValid = async (mentorId) => {
+const ensureMentorValid = async (mentorId, classId) => {
   if (mentorId === undefined || mentorId === null) {
     return;
   }
+
   const mentor = await userRepository.findById(mentorId);
   if (!mentor) {
     throw new NotFoundError("Mentor not found");
+  }
+
+  if (classId) {
+    const membership = await classMemberRepository.findMembership(
+      classId,
+      mentorId,
+    );
+    if (membership) {
+      throw new BadRequestError("A member of this class cannot be assigned as its mentor");
+    }
   }
 };

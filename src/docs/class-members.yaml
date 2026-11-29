@@ -6,7 +6,7 @@ paths:
       tags: [Class Members]
       operationId: getClassMembers
       summary: Lấy thành viên của lớp
-      description: 'Quyền: CLASS_MEMBER_READ. id trong đường dẫn là ID lớp.'
+      description: 'Quyền: CLASS_MEMBER_READ, và phải là mentor của lớp hoặc có CLASS_READ_ALL (admin). Học viên của lớp nhận 403. id trong đường dẫn là ID lớp.'
       responses:
         '200': { $ref: '#/components/responses/ClassMemberList' }
         '400': { $ref: '#/components/responses/BadRequest' }
