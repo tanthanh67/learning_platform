@@ -28,46 +28,35 @@ const buildOrderBy = ({ sortBy = "id", order = "ASC" }) => {
   return sortBy === "id" ? orderBy : `${orderBy}, c.id ASC`;
 };
 
-const findPage = async (query, where = "", values = []) => {
-  const { page, limit } = query;
-  const offset = (page - 1) * limit;
-  const limitParam = values.length + 1;
-  const offsetParam = values.length + 2;
-
-  const { rows } = await pool.query(
+export const findAll = async (query) => {
+  const result = await pool.query(
     `
-      WITH visible_classes AS (
-        SELECT ${CLASS_COLUMNS}
-        FROM classes c
-        ${where}
-      )
-      SELECT
-        (SELECT COUNT(*)::int FROM visible_classes) AS total,
-        ARRAY(
-          SELECT row_to_json(c)
-          FROM visible_classes c
-          ${buildOrderBy(query)}
-          LIMIT $${limitParam} OFFSET $${offsetParam}
-        ) AS items
+      SELECT ${CLASS_COLUMNS}
+      FROM classes c
+      ${buildOrderBy(query)}
     `,
-    [...values, limit, offset],
   );
 
-  return rows[0];
+  return result.rows;
 };
 
-export const findAll = (query) => findPage(query);
-
-export const findAllForUser = (userId, query) =>
-  findPage(
-    query,
-    `WHERE c.mentor_id = $1
-       OR EXISTS (
-         SELECT 1 FROM class_members cm
-         WHERE cm.class_id = c.id AND cm.member_id = $1
-       )`,
+export const findAllForUser = async (userId, query) => {
+  const result = await pool.query(
+    `
+      SELECT ${CLASS_COLUMNS}
+      FROM classes c
+      WHERE c.mentor_id = $1
+         OR EXISTS (
+           SELECT 1 FROM class_members cm
+           WHERE cm.class_id = c.id AND cm.member_id = $1
+         )
+      ${buildOrderBy(query)}
+    `,
     [userId],
   );
+
+  return result.rows;
+};
 
 export const findById = async (id) => {
   const result = await pool.query(

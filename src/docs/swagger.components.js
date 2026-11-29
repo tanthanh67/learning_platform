@@ -428,7 +428,7 @@ const schemas = {
   },
 };
 
-const success = (schema, statusCode = 200, ...responseSchemas) => ({
+const success = (schema, statusCode = 200) => ({
   description: statusCode === 201 ? "Tạo thành công" : "Thành công",
   content: {
     "application/json": {
@@ -446,7 +446,6 @@ const success = (schema, statusCode = 200, ...responseSchemas) => ({
               data: schema,
             },
           },
-          ...responseSchemas,
         ],
       },
     },
@@ -584,32 +583,7 @@ export default {
     },
     Class: success(ref("Class")),
     ClassCreated: success(ref("Class"), 201),
-    ClassList: success(list("Class"), 200, {
-      type: "object",
-      required: ["pagination"],
-      properties: {
-        pagination: {
-          type: "object",
-          required: ["page", "limit", "total", "totalPages"],
-          properties: {
-            page: { type: "integer", minimum: 1, maximum: 2147483647, example: 2 },
-            limit: { type: "integer", minimum: 1, maximum: 100, example: 1 },
-            total: {
-              type: "integer",
-              minimum: 0,
-              description: "Tổng số lớp mà người gọi có quyền xem.",
-              example: 3,
-            },
-            totalPages: {
-              type: "integer",
-              minimum: 0,
-              description: "Tổng số trang theo limit. Bằng 0 nếu không có lớp nào.",
-              example: 3,
-            },
-          },
-        },
-      },
-    }),
+    ClassList: success(list("Class")),
     ClassMemberList: success(list("ClassMember")),
     Membership: success(ref("Membership")),
     MembershipCreated: success(ref("Membership"), 201),

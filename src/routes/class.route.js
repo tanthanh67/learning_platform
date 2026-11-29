@@ -5,7 +5,6 @@ import {
   idParamRules,
   updateClassRules,
   validate,
-  classListQueryRules,
 } from "../middlewares/validate.js";
 import {
   requireAnyPermission,
@@ -26,7 +25,6 @@ const requireMentorAssignmentIfProvided = (req, res, next) => {
 router.get(
   "/",
   requireAnyPermission("CLASS_READ_ALL", "CLASS_READ_OWN"),
-  validate(classListQueryRules),
   classController.getAllClasses,
 );
 router.get(

@@ -1,4 +1,4 @@
-import { validationResult, body, param, query } from "express-validator";
+import { validationResult, body, param } from "express-validator";
 import { BadRequestError } from "../core/error.response.js";
 
 export const validate = (rules) => {
@@ -387,9 +387,4 @@ export const reviewSubmissionRules = [
     .isString()
     .withMessage("Nhận xét phải là chuỗi")
     .trim(),
-];
-
-export const classListQueryRules = [
-  query("page").optional().isString().bail().isInt({ min: 1, max: 2147483647 }),
-  query("limit").optional().isString().bail().isInt({ min: 1, max: 100 }),
 ];

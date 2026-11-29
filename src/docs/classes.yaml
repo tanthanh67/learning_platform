@@ -7,7 +7,6 @@ paths:
       description: >-
         Người có quyền CLASS_READ_ALL xem được tất cả các lớp.
         Người có quyền CLASS_READ_OWN chỉ xem được các lớp mình phụ trách hoặc tham gia.
-        Nếu trang được yêu cầu vượt quá tổng số trang, data là mảng rỗng.
       parameters:
         - name: sortBy
           in: query
@@ -15,22 +14,6 @@ paths:
             type: string
             enum: [id, name, description, start_date, end_date, mentor_id]
             default: id
-        - name: page
-          in: query
-          description: Số trang, bắt đầu từ 1.
-          schema:
-            type: integer
-            minimum: 1
-            maximum: 2147483647
-            default: 1
-        - name: limit
-          in: query
-          description: Số lớp tối đa trên mỗi trang.
-          schema:
-            type: integer
-            minimum: 1
-            maximum: 100
-            default: 10
         - { $ref: "#/components/parameters/SortOrder" }
       responses:
         "200": { $ref: "#/components/responses/ClassList" }

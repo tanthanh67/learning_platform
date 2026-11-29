@@ -4,21 +4,9 @@ import catchAsync from "../utils/catchAsync.js";
 import { sendSuccess } from "../utils/responseHelper.js";
 
 export const getAllClasses = catchAsync(async (req, res) => {
-  const { page = "1", limit = "10", sortBy, order } = req.query;
-  const currentPage = Number(page);
-  const pageSize = Number(limit);
+  const classes = await classService.getAllClasses(req.query, req.user.id);
 
-  const { items, total } = await classService.getAllClasses(
-    { page: currentPage, limit: pageSize, sortBy, order },
-    req.user.id,
-  );
-
-  return sendSuccess(res, 200, "Classes retrieved successfully", items, {
-    page: currentPage,
-    limit: pageSize,
-    total,
-    totalPages: Math.ceil(total / pageSize),
-  });
+  return sendSuccess(res, 200, "Classes retrieved successfully", classes);
 });
 
 export const getClassById = catchAsync(async (req, res) => {
