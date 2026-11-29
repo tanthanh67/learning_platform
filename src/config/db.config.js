@@ -16,10 +16,10 @@ const pool = new Pool({
 export const connectDB = async () => {
   try {
     const client = await pool.connect();
-    console.log(" Connected to PostgreSQL database successfully!");
+    console.log("Successfully connected to the PostgreSQL database");
     client.release();
   } catch (error) {
-    console.error(" Failed to connect to PostgreSQL database:", error.message);
+    console.error("Failed to connect to the PostgreSQL database:", error.message);
     process.exit(1);
   }
 };
