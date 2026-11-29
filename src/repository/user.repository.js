@@ -6,6 +6,7 @@ import {
   NotFoundError,
 } from "../core/error.response.js";
 import { hasPermission } from "./permission.repository.js";
+import withTransaction from "../utils/transaction.helper.js";
 
 const PUBLIC_COLUMNS = `
   id, name, email, age,
@@ -13,22 +14,6 @@ const PUBLIC_COLUMNS = `
   updated_at AS "updatedAt"
 `;
 
-const withTransaction = async (work) => {
-  const client = await pool.connect();
-  try {
-    await client.query("BEGIN");
-    const result = await work(client);
-    await client.query("COMMIT");
-    return result;
-  } catch (error) {
-    await client.query("ROLLBACK");
-    throw error;
-  } finally {
-    client.release();
-  }
-};
-
-// Serialize role changes and user deletions before checking for the last admin.
 const lockAdminRole = async (client) => {
   const result = await client.query(
     "SELECT id FROM roles WHERE name = 'ADMIN' FOR NO KEY UPDATE",
@@ -203,7 +188,7 @@ export const findRoleNames = async (userId) => {
 export const changeRole = async ({ actorId, userId, roleName, grant }) => {
   return withTransaction(async (client) => {
     const adminRoleId = await lockAdminRole(client);
-    // A request may have passed the middleware while a revocation was in progress.
+
     if (!(await hasPermission(actorId, "USER_ROLE_MANAGE", client))) {
       throw new ForbiddenError("User does not have the required permission");
     }

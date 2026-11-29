@@ -1,9 +1,5 @@
 import { randomUUID } from "node:crypto";
-import {
-  ConflictError,
-  NotFoundError,
-  UnauthorizedError,
-} from "../core/error.response.js";
+import { NotFoundError, UnauthorizedError } from "../core/error.response.js";
 import * as userRepository from "../repository/user.repository.js";
 import * as authSessionRepository from "../repository/authSession.repository.js";
 import {
@@ -11,7 +7,8 @@ import {
   generateToken,
   verifyRefreshToken,
 } from "../utils/jwt.helper.js";
-import { hashPassword, comparePassword } from "../utils/password.helper.js";
+import { comparePassword } from "../utils/password.helper.js";
+import { addUser } from "./user.service.js";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -45,33 +42,18 @@ const readRefreshPayload = (refreshToken) => {
 };
 
 export const register = async ({ name, email, password, age }) => {
-  const existingUser = await userRepository.findByEmail(email);
-  if (existingUser) {
-    throw new ConflictError("Email already exists");
-  }
-
-  const hashedPassword = await hashPassword(password);
-
-  const newUser = await userRepository.createWithRole(
-    {
-      name,
-      email,
-      password: hashedPassword,
-      age,
-    },
-    "MEMBER",
-  );
-
-  return newUser;
+  return addUser({ name, email, password, age });
 };
 
 export const login = async ({ email, password }) => {
   const user = await userRepository.findByEmail(email);
+
   if (!user) {
     throw new UnauthorizedError("Invalid email or password");
   }
 
   const isMatch = await comparePassword(password, user.passwordHash);
+
   if (!isMatch) {
     throw new UnauthorizedError("Invalid email or password");
   }
@@ -89,6 +71,7 @@ export const login = async ({ email, password }) => {
 
   const { exp } = verifyRefreshToken(refreshToken);
   const refreshTokenExpiresAt = new Date(exp * 1000);
+
   await authSessionRepository.create({
     id: tokenPayload.sessionId,
     userId: user.id,
@@ -148,6 +131,5 @@ export const refreshAccessToken = async (refreshToken) => {
 export const logout = async (refreshToken) => {
   const payload = readRefreshPayload(refreshToken);
 
-  // Repeated logout succeeds even when the session is already revoked or gone.
   await authSessionRepository.revoke(payload.sessionId, payload.id);
 };
