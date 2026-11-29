@@ -1,10 +1,7 @@
 import { Router } from "express";
 import * as authController from "../controllers/auth.controller.js";
-import {
-  validate,
-  registerRules,
-  loginRules,
-} from "../middlewares/validate.js";
+import { validate } from "../middlewares/validate.js";
+import { registerRules, loginRules } from "../validators/auth.validator.js";
 import { authenticateToken } from "../middlewares/auth.middleware.js";
 import { requireAuthHeader } from "../middlewares/csrf.middleware.js";
 

@@ -1,11 +1,11 @@
 import { Router } from "express";
 import * as submissionController from "../controllers/submission.controller.js";
+import { validate } from "../middlewares/validate.js";
+import { idParamRules } from "../validators/common.validator.js";
 import {
-  idParamRules,
   reviewSubmissionRules,
   submitAssignmentRules,
-  validate,
-} from "../middlewares/validate.js";
+} from "../validators/submission.validator.js";
 import {
   requireAnyPermission,
   requirePermission,

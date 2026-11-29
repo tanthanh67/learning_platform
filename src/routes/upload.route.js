@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { uploadDocs, uploadImg } from "../middlewares/upload.middleware.js";
-import { idParamRules, validate } from "../middlewares/validate.js";
+import { validate } from "../middlewares/validate.js";
+import { idParamRules } from "../validators/common.validator.js";
 import * as uploadController from "../controllers/upload.controller.js";
 
 const router = Router();

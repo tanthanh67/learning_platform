@@ -1,11 +1,11 @@
 import { Router } from "express";
 import * as assignmentController from "../controllers/assignment.controller.js";
+import { validate } from "../middlewares/validate.js";
+import { idParamRules } from "../validators/common.validator.js";
 import {
   createAssignmentRules,
-  idParamRules,
   updateAssignmentRules,
-  validate,
-} from "../middlewares/validate.js";
+} from "../validators/assignment.validator.js";
 import { requirePermission } from "../middlewares/permission.middleware.js";
 
 const router = Router();

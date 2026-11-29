@@ -1,11 +1,11 @@
 import { Router } from "express";
 import * as classMembersController from "../controllers/classMember.controller.js";
+import { validate } from "../middlewares/validate.js";
+import { idParamRules } from "../validators/common.validator.js";
 import {
   addClassMemberRules,
-  idParamRules,
   memberIdParamRules,
-  validate,
-} from "../middlewares/validate.js";
+} from "../validators/class.validator.js";
 import { requirePermission } from "../middlewares/permission.middleware.js";
 
 const router = Router({ mergeParams: true });

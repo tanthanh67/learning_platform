@@ -1,12 +1,12 @@
 import { Router } from "express";
 import * as userController from "../controllers/user.controller.js";
+import { validate } from "../middlewares/validate.js";
+import { idParamRules } from "../validators/common.validator.js";
 import {
-  validate,
   createUserRules,
   updateUserRules,
-  idParamRules,
   userRoleParamRules,
-} from "../middlewares/validate.js";
+} from "../validators/user.validator.js";
 import { requirePermission } from "../middlewares/permission.middleware.js";
 
 const router = Router();

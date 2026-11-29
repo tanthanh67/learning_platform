@@ -1,12 +1,12 @@
 import { Router } from "express";
 import * as lessonController from "../controllers/lesson.controller.js";
+import { validate } from "../middlewares/validate.js";
+import { idParamRules } from "../validators/common.validator.js";
 import {
   attachmentIdParamRules,
   createLessonRules,
-  idParamRules,
   updateLessonRules,
-  validate,
-} from "../middlewares/validate.js";
+} from "../validators/lesson.validator.js";
 import { uploadDocs } from "../middlewares/upload.middleware.js";
 import { requirePermission } from "../middlewares/permission.middleware.js";
 

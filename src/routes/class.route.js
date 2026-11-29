@@ -1,11 +1,11 @@
 import { Router } from "express";
 import * as classController from "../controllers/class.controller.js";
+import { validate } from "../middlewares/validate.js";
+import { idParamRules } from "../validators/common.validator.js";
 import {
   createClassRules,
-  idParamRules,
   updateClassRules,
-  validate,
-} from "../middlewares/validate.js";
+} from "../validators/class.validator.js";
 import {
   requireAnyPermission,
   requirePermission,
