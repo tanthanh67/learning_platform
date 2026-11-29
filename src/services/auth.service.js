@@ -71,7 +71,7 @@ export const login = async ({ email, password }) => {
     throw new UnauthorizedError("Invalid email or password");
   }
 
-  const isMatch = await comparePassword(password, user.password_hash);
+  const isMatch = await comparePassword(password, user.passwordHash);
   if (!isMatch) {
     throw new UnauthorizedError("Invalid email or password");
   }
@@ -102,7 +102,7 @@ export const login = async ({ email, password }) => {
       email: user.email,
       age: user.age,
       roles: roleNames,
-      created_at: user.created_at,
+      createdAt: user.createdAt,
     },
     accessToken,
     refreshToken,

@@ -7,7 +7,11 @@ import {
 } from "../core/error.response.js";
 import { hasPermission } from "./permission.repository.js";
 
-const PUBLIC_COLUMNS = "id, name, email, age, created_at, updated_at";
+const PUBLIC_COLUMNS = `
+  id, name, email, age,
+  created_at AS "createdAt",
+  updated_at AS "updatedAt"
+`;
 
 const withTransaction = async (work) => {
   const client = await pool.connect();
@@ -40,11 +44,11 @@ const ensureAdminRemains = async (client, userId, adminRoleId) => {
        SELECT 1 FROM user_roles WHERE role_id = $1 AND user_id = $2
      ) AND NOT EXISTS (
        SELECT 1 FROM user_roles WHERE role_id = $1 AND user_id <> $2
-     ) AS last_admin`,
+     ) AS "lastAdmin"`,
     [adminRoleId, userId],
   );
 
-  if (result.rows[0].last_admin) {
+  if (result.rows[0].lastAdmin) {
     throw new ConflictError("Cannot remove the last admin");
   }
 };
@@ -84,18 +88,23 @@ export const hasRole = async (userId, roleName) => {
         FROM user_roles ur
         JOIN roles r ON r.id = ur.role_id
         WHERE ur.user_id = $1 AND r.name = $2
-      ) AS has_role
+      ) AS "hasRole"
     `,
     [userId, roleName],
   );
 
-  return result.rows[0].has_role;
+  return result.rows[0].hasRole;
 };
 
 export const findByEmail = async (email) => {
-  const result = await pool.query(`SELECT * FROM users WHERE email = $1`, [
-    email,
-  ]);
+  const result = await pool.query(
+    `
+      SELECT ${PUBLIC_COLUMNS}, password_hash AS "passwordHash"
+      FROM users
+      WHERE email = $1
+    `,
+    [email],
+  );
   return result.rows[0] || null;
 };
 

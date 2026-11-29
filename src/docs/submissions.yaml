@@ -54,7 +54,7 @@ paths:
       tags: [Submissions]
       operationId: reviewSubmission
       summary: Chấm điểm và nhận xét bài nộp
-      description: 'Quyền: SUBMISSION_REVIEW và phải là mentor của lớp. score từ 0 đến 10, không vượt quá maximum_score của bài tập.'
+      description: 'Quyền: SUBMISSION_REVIEW và phải là mentor của lớp. score từ 0 đến 10, không vượt quá maximumScore của bài tập.'
       requestBody:
         required: true
         content:

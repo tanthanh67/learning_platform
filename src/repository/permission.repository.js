@@ -12,12 +12,12 @@ export const hasPermission = async (userId, permission, db = pool) => {
                     ON p.id = rp.permission_id
                 WHERE ur.user_id = $1
                     AND p.name = $2
-            ) AS has_permission
+            ) AS "hasPermission"
         `,
     [userId, permission],
   );
 
-  return result.rows[0].has_permission;
+  return result.rows[0].hasPermission;
 };
 
 export const hasAnyPermission = async (userId, permissions) => {
@@ -30,10 +30,10 @@ export const hasAnyPermission = async (userId, permissions) => {
         JOIN permissions p ON p.id = rp.permission_id
         WHERE ur.user_id = $1
           AND p.name = ANY($2::text[])
-      ) AS has_permission
+      ) AS "hasPermission"
     `,
     [userId, permissions],
   );
 
-  return result.rows[0].has_permission;
+  return result.rows[0].hasPermission;
 };

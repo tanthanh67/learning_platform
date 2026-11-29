@@ -1,7 +1,13 @@
 import pool from "../config/db.config.js";
 
-const ASSIGNMENT_COLUMNS =
-  "id, class_id, title, description, deadline, maximum_score, created_by, created_at, updated_at";
+const ASSIGNMENT_COLUMNS = `
+  id, title, description, deadline,
+  class_id AS "classId",
+  maximum_score AS "maximumScore",
+  created_by AS "createdBy",
+  created_at AS "createdAt",
+  updated_at AS "updatedAt"
+`;
 
 export const findByClassId = async (classId) => {
   const result = await pool.query(
@@ -74,8 +80,8 @@ export const deleteById = async (id) => {
 
 export const findHighestScore = async (assignmentId) => {
   const result = await pool.query(
-    "SELECT MAX(score) AS highest_score FROM submissions WHERE assignment_id = $1",
+    'SELECT MAX(score) AS "highestScore" FROM submissions WHERE assignment_id = $1',
     [assignmentId],
   );
-  return result.rows[0].highest_score;
+  return result.rows[0].highestScore;
 };

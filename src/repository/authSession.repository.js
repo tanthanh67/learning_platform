@@ -1,6 +1,12 @@
 import pool from "../config/db.config.js";
 
-const SESSION_COLUMNS = "id, user_id, created_at, expires_at, revoked_at";
+const SESSION_COLUMNS = `
+  id,
+  user_id AS "userId",
+  created_at AS "createdAt",
+  expires_at AS "expiresAt",
+  revoked_at AS "revokedAt"
+`;
 
 export const create = async ({ id, userId, expiresAt }) => {
   const result = await pool.query(

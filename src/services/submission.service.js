@@ -64,11 +64,11 @@ export const getSubmissionById = async (submissionId, userId) => {
   }
 
   const { access } = await findAssignmentWithAccess(
-    submission.assignment_id,
+    submission.assignmentId,
     userId,
   );
 
-  const isOwner = submission.member_id === userId;
+  const isOwner = submission.memberId === userId;
   if (!isOwner && !access.isMentor && !access.canReadAll) {
     throw new ForbiddenError("You do not have access to this submission");
   }
@@ -87,14 +87,19 @@ export const reviewSubmission = async (
   }
 
   const { assignment, access } = await findAssignmentWithAccess(
-    submission.assignment_id,
+    submission.assignmentId,
     userId,
   );
+
   ensureMentor(access);
 
-  if (score > assignment.maximum_score) {
+  if (submission.memberId === userId) {
+    throw new ForbiddenError("You cannot grade your own submission");
+  }
+
+  if (score > assignment.maximumScore) {
     throw new BadRequestError(
-      `Score cannot be greater than the maximum score (${assignment.maximum_score})`,
+      `Score cannot be greater than the maximum score (${assignment.maximumScore})`,
     );
   }
 

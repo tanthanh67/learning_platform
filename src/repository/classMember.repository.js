@@ -1,13 +1,19 @@
 import pool from "../config/db.config.js";
 
+const MEMBERSHIP_COLUMNS = `
+  class_id AS "classId",
+  member_id AS "memberId",
+  joined_at AS "joinedAt"
+`;
+
 export const findByClassId = async (classId) => {
   const result = await pool.query(
     `
             SELECT
-                u.id AS member_id,
+                u.id AS "memberId",
                 u.name,
                 u.email,
-                cm.joined_at
+                cm.joined_at AS "joinedAt"
             FROM class_members AS cm
             INNER JOIN users AS u
                 ON cm.member_id = u.id
@@ -22,7 +28,7 @@ export const findByClassId = async (classId) => {
 export const findMembership = async (classId, memberId) => {
   const result = await pool.query(
     `
-        SELECT class_id, member_id, joined_at
+        SELECT ${MEMBERSHIP_COLUMNS}
         FROM class_members
         WHERE class_id = $1 AND member_id = $2
     `,
@@ -37,7 +43,7 @@ export const create = async (classId, memberId) => {
     `
         INSERT INTO class_members (class_id, member_id) VALUES ($1, $2)
         ON CONFLICT (class_id, member_id) DO NOTHING
-        RETURNING class_id, member_id, joined_at
+        RETURNING ${MEMBERSHIP_COLUMNS}
     `,
     [classId, memberId],
   );
@@ -49,7 +55,7 @@ export const deleteMembership = async (classId, memberId) => {
     `
         DELETE FROM class_members
         WHERE class_id = $1 AND member_id = $2
-        RETURNING class_id, member_id, joined_at
+        RETURNING ${MEMBERSHIP_COLUMNS}
     `,
     [classId, memberId],
   );

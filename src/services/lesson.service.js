@@ -20,7 +20,7 @@ const findLessonWithAccess = async (lessonId, userId) => {
     throw new NotFoundError("Lesson not found");
   }
 
-  const access = await getClassAccess(lesson.class_id, userId);
+  const access = await getClassAccess(lesson.classId, userId);
   return { lesson, access };
 };
 
@@ -93,10 +93,10 @@ export const uploadLessonAttachment = async (lessonId, userId, file) => {
 
     return {
       id: upload.id,
-      original_name: upload.original_name,
-      mime_type: upload.mime_type,
-      size_bytes: upload.size_bytes,
-      created_at: upload.created_at,
+      originalName: upload.originalName,
+      mimeType: upload.mimeType,
+      sizeBytes: upload.sizeBytes,
+      createdAt: upload.createdAt,
     };
   } catch (error) {
     try {
@@ -117,7 +117,7 @@ export const getLessonAttachmentUrl = async (
   ensureCanView(access);
 
   const upload = await uploadRepository.findById(attachmentId);
-  if (!upload || upload.lesson_id !== lesson.id) {
+  if (!upload || upload.lessonId !== lesson.id) {
     throw new NotFoundError("Attachment not found in this lesson");
   }
 
@@ -132,8 +132,8 @@ export const updateLesson = async (
   const { lesson, access } = await findLessonWithAccess(lessonId, userId);
   ensureMentor(access);
 
-  if (order !== undefined && order !== lesson.lesson_order) {
-    await ensureOrderAvailable(lesson.class_id, order, lesson.id);
+  if (order !== undefined && order !== lesson.lessonOrder) {
+    await ensureOrderAvailable(lesson.classId, order, lesson.id);
   }
 
   return lessonRepository.update(lesson.id, {
@@ -150,21 +150,42 @@ export const deleteLesson = async (lessonId, userId) => {
   return lessonRepository.deleteById(lesson.id);
 };
 
+/**
+ * Đánh dấu "đã học xong" một bài học cho người đang đăng nhập.
+ *
+ * Tác dụng: ghi một dòng vào bảng lesson_progress (lesson_id, member_id, completed_at).
+ * Dòng này là nguồn dữ liệu duy nhất cho tiến độ học, được dùng ở 3 nơi:
+ *   1. GET /classes/:id/lessons    -> mỗi bài có completedAt (null = chưa học) để UI hiện dấu tick.
+ *   2. GET /classes/:id/progress   -> % hoàn thành của chính học viên (getClassProgress bên dưới).
+ *   3. GET /classes/:id/analytics  -> lessonCompletionRate của cả lớp cho mentor/admin.
+ *
+ * Chỉ thành viên lớp mới được đánh dấu (mentor không tính là học viên nên bị chặn ở ensureMember).
+ * Hiện chưa có API bỏ đánh dấu: đã hoàn thành thì giữ nguyên.
+ */
 export const completeLesson = async (lessonId, userId) => {
+  // Tìm bài học + quyền của user trong lớp chứa bài đó (404 nếu bài không tồn tại).
   const { lesson, access } = await findLessonWithAccess(lessonId, userId);
   ensureMember(access);
 
+  // INSERT ... ON CONFLICT DO NOTHING: lần đầu trả về dòng mới tạo,
+  // các lần gọi lại trả về null (không tạo bản ghi trùng, không đổi completed_at).
   const progress = await lessonProgressRepository.create(lesson.id, userId);
+  // Nếu đã đánh dấu từ trước thì đọc lại bản ghi cũ -> API idempotent, gọi nhiều lần vẫn cùng kết quả.
   return progress ?? lessonProgressRepository.findOne(lesson.id, userId);
 };
 
+/**
+ * Tiến độ học của chính người đang đăng nhập trong một lớp.
+ * progress = số bài đã đánh dấu hoàn thành / tổng số bài của lớp, làm tròn thành %.
+ */
 export const getClassProgress = async (classId, userId) => {
   const access = await getClassAccess(classId, userId);
   ensureMember(access);
 
-  const { total_lessons: totalLessons, completed_lessons: completedLessons } =
+  const { totalLessons, completedLessons } =
     await lessonProgressRepository.countByClass(classId, userId);
 
+  // Lớp chưa có bài nào thì trả 0% thay vì chia cho 0.
   const progress =
     totalLessons === 0
       ? 0

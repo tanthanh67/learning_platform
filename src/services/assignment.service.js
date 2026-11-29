@@ -12,7 +12,7 @@ export const findAssignmentWithAccess = async (assignmentId, userId) => {
     throw new NotFoundError("Assignment not found");
   }
 
-  const access = await getClassAccess(assignment.class_id, userId);
+  const access = await getClassAccess(assignment.classId, userId);
   return { assignment, access };
 };
 

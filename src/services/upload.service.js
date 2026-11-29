@@ -40,9 +40,9 @@ export const getPresignedUrl = async (key) => {
 
 export const createFileDownload = async (upload) => ({
   id: upload.id,
-  originalName: upload.original_name,
-  mimeType: upload.mime_type,
-  url: await getPresignedUrl(upload.r2_key),
+  originalName: upload.originalName,
+  mimeType: upload.mimeType,
+  url: await getPresignedUrl(upload.r2Key),
   expiresIn: PRESIGNED_URL_TTL,
 });
 
@@ -53,7 +53,7 @@ const findOwnedStandaloneUpload = async (uploadId, userId) => {
     throw new NotFoundError("File not found");
   }
 
-  if (upload.lesson_id !== null || upload.uploaded_by !== userId) {
+  if (upload.lessonId !== null || upload.uploadedBy !== userId) {
     throw new ForbiddenError("You do not have access to this file");
   }
 
@@ -108,7 +108,7 @@ export const deleteImgFromR2 = async (key) => {
 
 export const deleteUpload = async (uploadId, userId) => {
   const upload = await findOwnedStandaloneUpload(uploadId, userId);
-  await deleteImgFromR2(upload.r2_key);
+  await deleteImgFromR2(upload.r2Key);
   await uploadRepository.deleteById(upload.id);
 };
 

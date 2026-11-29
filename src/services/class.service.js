@@ -27,7 +27,7 @@ export const getClassById = async (classId, userId) => {
 export const createClass = async (classData) => {
   const existingClass = await classRepository.findByName(classData.name);
   if (existingClass) {
-    throw new ConflictError("Class already exist");
+    throw new ConflictError("A class with this name already exists");
   }
 
   await ensureMentorValid(classData.mentorId);
@@ -46,14 +46,14 @@ export const updateClass = async (classId, updatedData) => {
   if (updatedData.name && updatedData.name !== existingClass.name) {
     const sameNameClass = await classRepository.findByName(updatedData.name);
     if (sameNameClass && sameNameClass.id !== id) {
-      throw new ConflictError("Class already exist");
+      throw new ConflictError("A class with this name already exists");
     }
   }
 
-  const finalStartDate = updatedData.startDate ?? existingClass.start_date;
-  const finalEndDate = updatedData.endDate ?? existingClass.end_date;
+  const finalStartDate = updatedData.startDate ?? existingClass.startDate;
+  const finalEndDate = updatedData.endDate ?? existingClass.endDate;
   if (finalStartDate && finalEndDate && finalEndDate < finalStartDate) {
-    throw new BadRequestError("End date cannot be before start date");
+    throw new BadRequestError("The end date cannot be before the start date");
   }
 
   await ensureMentorValid(updatedData.mentorId);

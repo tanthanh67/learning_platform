@@ -12,7 +12,7 @@ paths:
           in: query
           schema:
             type: string
-            enum: [id, name, description, start_date, end_date, mentor_id]
+            enum: [id, name, description, startDate, endDate, mentorId]
             default: id
         - { $ref: "#/components/parameters/SortOrder" }
       responses:

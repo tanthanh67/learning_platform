@@ -1,30 +1,42 @@
 import pool from "../config/db.config.js";
 import { BadRequestError } from "../core/error.response.js";
 
-const CLASS_COLUMNS =
-  "c.id, c.name, c.description, c.start_date, c.end_date, c.mentor_id";
+const CLASS_COLUMNS = `
+  id, name, description,
+  start_date AS "startDate",
+  end_date AS "endDate",
+  mentor_id AS "mentorId"
+`;
+const CLASS_RECORD_COLUMNS = `
+  ${CLASS_COLUMNS},
+  created_at AS "createdAt",
+  updated_at AS "updatedAt"
+`;
 
 const buildOrderBy = ({ sortBy = "id", order = "ASC" }) => {
-  const validSortColumns = [
-    "id",
-    "name",
-    "description",
-    "start_date",
-    "end_date",
-    "mentor_id",
-  ];
+  const sortColumns = {
+    id: "id",
+    name: "name",
+    description: "description",
+    startDate: "start_date",
+    endDate: "end_date",
+    mentorId: "mentor_id",
+    start_date: "start_date",
+    end_date: "end_date",
+    mentor_id: "mentor_id",
+  };
 
-  if (!validSortColumns.includes(sortBy)) {
+  if (typeof sortBy !== "string" || !Object.hasOwn(sortColumns, sortBy)) {
     throw new BadRequestError(`Invalid sort column: ${sortBy}`);
   }
 
-  const validOder = ["asc", "desc"];
+  const validOrders = ["asc", "desc"];
 
-  if (!validOder.includes(String(order).toLowerCase())) {
+  if (!validOrders.includes(String(order).toLowerCase())) {
     throw new BadRequestError(`Invalid sort order: ${order}`);
   }
 
-  const orderBy = `ORDER BY c.${sortBy} ${order}`;
+  const orderBy = `ORDER BY c.${sortColumns[sortBy]} ${order}`;
   return sortBy === "id" ? orderBy : `${orderBy}, c.id ASC`;
 };
 
@@ -60,16 +72,21 @@ export const findAllForUser = async (userId, query) => {
 
 export const findById = async (id) => {
   const result = await pool.query(
-    "SELECT id, name, description, start_date, end_date, mentor_id FROM classes WHERE id = $1",
+    `
+      SELECT ${CLASS_COLUMNS}
+      FROM classes
+      WHERE id = $1
+    `,
     [id],
   );
   return result.rows[0] || null;
 };
 
 export const findByName = async (name) => {
-  const result = await pool.query("SELECT * FROM classes WHERE name = $1", [
-    name,
-  ]);
+  const result = await pool.query(
+    `SELECT ${CLASS_RECORD_COLUMNS} FROM classes WHERE name = $1`,
+    [name],
+  );
   return result.rows[0] || null;
 };
 
@@ -81,7 +98,11 @@ export const create = async ({
   mentorId,
 }) => {
   const result = await pool.query(
-    "INSERT INTO classes (name, description, start_date, end_date, mentor_id) VALUES ($1, $2, $3, $4, $5) RETURNING *",
+    `
+      INSERT INTO classes (name, description, start_date, end_date, mentor_id)
+      VALUES ($1, $2, $3, $4, $5)
+      RETURNING ${CLASS_RECORD_COLUMNS}
+    `,
     [name, description, startDate, endDate, mentorId],
   );
   return result.rows[0];
@@ -101,7 +122,7 @@ export const update = async (
           mentor_id = COALESCE($5, mentor_id),
           updated_at = NOW()
       WHERE id = $6
-      RETURNING *
+      RETURNING ${CLASS_RECORD_COLUMNS}
     `,
     [
       name ?? null,
@@ -117,7 +138,7 @@ export const update = async (
 
 export const deleteById = async (id) => {
   const result = await pool.query(
-    "DELETE FROM classes WHERE id = $1 RETURNING *",
+    `DELETE FROM classes WHERE id = $1 RETURNING ${CLASS_RECORD_COLUMNS}`,
     [id],
   );
   return result.rows[0] || null;
@@ -144,17 +165,17 @@ export const findAnalyticsByClassId = async (classId) => {
       JOIN current_members cm ON cm.member_id = s.member_id
     )
     SELECT
-      (SELECT COUNT(*)::int FROM current_members) AS member_count,
-      (SELECT COUNT(*)::int FROM class_lessons) AS lesson_count,
-      (SELECT COUNT(*)::int FROM class_assignments) AS assignment_count,
+      (SELECT COUNT(*)::int FROM current_members) AS "memberCount",
+      (SELECT COUNT(*)::int FROM class_lessons) AS "lessonCount",
+      (SELECT COUNT(*)::int FROM class_assignments) AS "assignmentCount",
       (
         SELECT COUNT(*)::int
         FROM lesson_progress lp
         JOIN class_lessons l ON l.id = lp.lesson_id
         JOIN current_members cm ON cm.member_id = lp.member_id
-      ) AS completed_count,
-      submitted_count,
-      average_score
+      ) AS "completedCount",
+      submitted_count AS "submittedCount",
+      average_score AS "averageScore"
     FROM submission_stats
     `,
     [classId],

@@ -11,7 +11,7 @@ const swaggerDefinition = {
       "API quản lý người dùng, lớp học, bài học, bài tập và bài nộp.",
       "Đăng nhập tại POST /auth/login, sao chép data.accessToken rồi dán vào Authorize (chỉ nhập token).",
       "Các API được bảo vệ cần JWT, phiên đăng nhập còn hoạt động và quyền tương ứng. Refresh/logout dùng cookie HttpOnly do login đặt, không cần access token hay JSON body. Login/refresh/logout yêu cầu header X-Requested-With: XMLHttpRequest (đã có giá trị mặc định trong Swagger).",
-      "Request JSON sử dụng camelCase; dữ liệu trả về từ cơ sở dữ liệu thường sử dụng snake_case.",
+      "Request và response JSON sử dụng camelCase. Repository ánh xạ tên cột snake_case trong PostgreSQL sang camelCase.",
     ].join("\n\n"),
   },
   servers: [

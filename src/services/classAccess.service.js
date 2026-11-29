@@ -17,7 +17,7 @@ export const getClassAccess = async (classId, userId) => {
 
   return {
     class: foundClass,
-    isMentor: foundClass.mentor_id === userId,
+    isMentor: foundClass.mentorId === userId,
     isMember: Boolean(membership),
     canReadAll,
   };
@@ -52,20 +52,24 @@ export const getClassAnalytics = async (classId, userId) => {
   const access = await getClassAccess(classId, userId);
 
   if (!access.canReadAll && !access.isMentor) {
-    throw new ForbiddenError("You do not have access to this class analytics");
+    throw new ForbiddenError(
+      "You do not have access to the analytics for this class",
+    );
   }
 
   const stats = await classRepository.findAnalyticsByClassId(classId);
 
   return {
+    // Tỷ lệ hoàn thành bài học của cả lớp = tổng số lượt đánh dấu hoàn thành (lesson_progress)
+    // / (số thành viên hiện tại × số bài). Người đã rời lớp không được tính (xem current_members).
     lessonCompletionRate: percent(
-      stats.completed_count,
-      stats.member_count * stats.lesson_count,
+      stats.completedCount,
+      stats.memberCount * stats.lessonCount,
     ),
     submissionRate: percent(
-      stats.submitted_count,
-      stats.member_count * stats.assignment_count,
+      stats.submittedCount,
+      stats.memberCount * stats.assignmentCount,
     ),
-    averageScore: stats.average_score,
+    averageScore: stats.averageScore,
   };
 };

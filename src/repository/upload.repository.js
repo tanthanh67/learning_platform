@@ -1,5 +1,16 @@
 import pool from "../config/db.config.js";
 
+const UPLOAD_COLUMNS = `
+  id,
+  lesson_id AS "lessonId",
+  r2_key AS "r2Key",
+  original_name AS "originalName",
+  mime_type AS "mimeType",
+  size_bytes AS "sizeBytes",
+  uploaded_by AS "uploadedBy",
+  created_at AS "createdAt"
+`;
+
 export const create = async ({
   key,
   originalName,
@@ -14,7 +25,7 @@ export const create = async ({
         r2_key, original_name, mime_type, size_bytes, uploaded_by, lesson_id
       )
       VALUES ($1, $2, $3, $4, $5, $6)
-      RETURNING *
+      RETURNING ${UPLOAD_COLUMNS}
     `,
     [key, originalName, mimeType, size, uploadedBy, lessonId],
   );
@@ -23,7 +34,10 @@ export const create = async ({
 };
 
 export const findById = async (id) => {
-  const result = await pool.query("SELECT * FROM uploads WHERE id = $1", [id]);
+  const result = await pool.query(
+    `SELECT ${UPLOAD_COLUMNS} FROM uploads WHERE id = $1`,
+    [id],
+  );
   return result.rows[0] || null;
 };
 
@@ -44,7 +58,7 @@ export const createMany = async (files) => {
         `
             INSERT INTO uploads (r2_key, original_name, mime_type, size_bytes, uploaded_by)
             VALUES ($1, $2, $3, $4, $5) 
-            RETURNING *
+            RETURNING ${UPLOAD_COLUMNS}
         `,
         [
           file.key,

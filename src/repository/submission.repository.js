@@ -1,7 +1,14 @@
 import pool from "../config/db.config.js";
 
-const SUBMISSION_COLUMNS =
-  "id, assignment_id, member_id, content, repository_url, submitted_at, score, feedback, reviewed_at, reviewed_by";
+const SUBMISSION_COLUMNS = `
+  id, content, score, feedback,
+  assignment_id AS "assignmentId",
+  member_id AS "memberId",
+  repository_url AS "repositoryUrl",
+  submitted_at AS "submittedAt",
+  reviewed_at AS "reviewedAt",
+  reviewed_by AS "reviewedBy"
+`;
 
 export const findById = async (id) => {
   const result = await pool.query(
@@ -15,9 +22,15 @@ export const findByAssignmentId = async (assignmentId) => {
   const result = await pool.query(
     `
       SELECT
-        s.id, s.assignment_id, s.member_id, s.content, s.repository_url, s.submitted_at,
-        s.score, s.feedback, s.reviewed_at, s.reviewed_by,
-        u.name AS member_name, u.email AS member_email
+        s.id, s.content, s.score, s.feedback,
+        s.assignment_id AS "assignmentId",
+        s.member_id AS "memberId",
+        s.repository_url AS "repositoryUrl",
+        s.submitted_at AS "submittedAt",
+        s.reviewed_at AS "reviewedAt",
+        s.reviewed_by AS "reviewedBy",
+        u.name AS "memberName",
+        u.email AS "memberEmail"
       FROM submissions s
       JOIN users u ON u.id = s.member_id
       WHERE s.assignment_id = $1

@@ -1,16 +1,28 @@
 import pool from "../config/db.config.js";
 
-const LESSON_COLUMNS =
-  "id, class_id, title, content, lesson_order, created_by, created_at, updated_at";
+const LESSON_COLUMNS = `
+  id, title, content,
+  class_id AS "classId",
+  lesson_order AS "lessonOrder",
+  created_by AS "createdBy",
+  created_at AS "createdAt",
+  updated_at AS "updatedAt"
+`;
 
 export const findByClassId = async (classId, userId) => {
   const result = await pool.query(
     `
       SELECT
-        l.id, l.class_id, l.title, l.content, l.lesson_order,
-        l.created_by, l.created_at, l.updated_at,
-        lp.completed_at
+        l.id, l.title, l.content,
+        l.class_id AS "classId",
+        l.lesson_order AS "lessonOrder",
+        l.created_by AS "createdBy",
+        l.created_at AS "createdAt",
+        l.updated_at AS "updatedAt",
+        -- Thời điểm người đang xem đánh dấu hoàn thành bài này; NULL nếu chưa đánh dấu.
+        lp.completed_at AS "completedAt"
       FROM lessons l
+      -- LEFT JOIN để vẫn trả về bài chưa học; điều kiện member_id = $2 chỉ lấy tiến độ của chính người gọi.
       LEFT JOIN lesson_progress lp
         ON lp.lesson_id = l.id AND lp.member_id = $2
       WHERE l.class_id = $1
@@ -82,7 +94,11 @@ export const deleteById = async (id) => {
 export const findMetadataByLessonId = async (lessonId) => {
   const { rows } = await pool.query(
     `
-      SELECT id, original_name, mime_type, size_bytes, created_at
+      SELECT id,
+        original_name AS "originalName",
+        mime_type AS "mimeType",
+        size_bytes AS "sizeBytes",
+        created_at AS "createdAt"
       FROM uploads
       WHERE lesson_id = $1
       ORDER BY id

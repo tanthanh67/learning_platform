@@ -6,7 +6,7 @@ paths:
       tags: [Lessons]
       operationId: getLessonsByClass
       summary: Lấy bài học của lớp
-      description: 'Quyền: LESSON_READ. Cần là mentor, thành viên hoặc có CLASS_READ_ALL. id là ID lớp. Sắp xếp theo lesson_order; completed_at phản ánh tiến độ của người đang đăng nhập.'
+      description: 'Quyền: LESSON_READ. Cần là mentor, thành viên hoặc có CLASS_READ_ALL. id là ID lớp. Sắp xếp theo lessonOrder; completedAt phản ánh tiến độ của người đang đăng nhập.'
       responses:
         '200': { $ref: '#/components/responses/LessonList' }
         '400': { $ref: '#/components/responses/BadRequest' }
